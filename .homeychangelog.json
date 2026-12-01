@@ -1,4 +1,8 @@
 {
+  "1.5.8": {
+    "en": "Fixes syncing stalling for a long time when Cozytouch or Overkiz is failing slowly (502 errors, timeouts): every request now gives up after 60 seconds.",
+    "fr": "Corrige les synchronisations qui restaient bloquées longtemps lorsque Cozytouch ou Overkiz répond mal (erreurs 502, délais dépassés) : chaque requête abandonne désormais après 60 secondes."
+  },
   "1.5.7": {
     "en": "Cozytouch water heaters can now show the hot water available (%) and an energy meter when the tank reports them, and a new Flow trigger fires when the available hot water drops below a threshold.",
     "fr": "Les chauffe-eau Cozytouch peuvent désormais afficher l’eau chaude disponible (%) et un compteur d’énergie lorsque le ballon les remonte, et un nouveau déclencheur de Flow se lance quand l’eau chaude disponible passe sous un seuil."
