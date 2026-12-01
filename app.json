@@ -896,6 +896,22 @@
       "setable": false,
       "uiComponent": "sensor",
       "icon": "/assets/capabilities/heating-level.svg"
+    },
+    "cozytouch_hot_water": {
+      "type": "number",
+      "title": {
+        "en": "Hot water available",
+        "fr": "Eau chaude disponible"
+      },
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "decimals": 0,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
     }
   },
   "flow": {
@@ -1143,6 +1159,54 @@
               "fr": "Niveau"
             },
             "example": "comfort"
+          }
+        ]
+      },
+      {
+        "id": "hot_water_below",
+        "title": {
+          "en": "Hot water available dropped below...",
+          "fr": "L'eau chaude disponible est passée sous..."
+        },
+        "titleFormatted": {
+          "en": "Hot water available of [[device]] dropped below [[percentage]]%",
+          "fr": "L'eau chaude disponible de [[device]] est passée sous [[percentage]] %"
+        },
+        "hint": {
+          "en": "Triggers once when the available hot water percentage crosses below the threshold.",
+          "fr": "Se déclenche une fois lorsque le pourcentage d'eau chaude disponible passe sous le seuil."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=water_heater&capabilities=cozytouch_hot_water"
+          },
+          {
+            "type": "number",
+            "name": "percentage",
+            "title": {
+              "en": "Percentage",
+              "fr": "Pourcentage"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1,
+            "placeholder": {
+              "en": "30",
+              "fr": "30"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "percentage",
+            "type": "number",
+            "title": {
+              "en": "Percentage",
+              "fr": "Pourcentage"
+            },
+            "example": 25
           }
         ]
       }

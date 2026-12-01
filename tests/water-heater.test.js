@@ -594,3 +594,32 @@ describe('Overkiz account report', () => {
     assert.equal(describeOverkizAccount(undefined, typeOf), 'Overkiz — 0 device(s)');
   });
 });
+
+describe('Magellan hot water and energy tiles', () => {
+  function run(values) {
+    const added = [];
+    const set = {};
+    const handler = new CozytouchHandler({
+      store: { productId: 62 },
+      log() {},
+      getCapabilities: async () => values,
+      getCapValue: (caps, id) => (id in caps ? caps[id] : null),
+      setCapability: (n, v) => { set[n] = v; },
+      setCapabilityOptions() {},
+      ensureCapability: async (n) => { added.push(n); return true; },
+    });
+    return handler.updateState().then(() => ({ added, set }));
+  }
+
+  it('adds hot water and energy tiles only when the tank reports them', async () => {
+    const { added, set } = await run({ 7: '50', 271: '65', 59: '12500' });
+    assert.equal(set.cozytouch_hot_water, 65);
+    assert.equal(set.meter_power, 12.5);
+    assert.deepEqual(added, ['cozytouch_hot_water', 'meter_power']);
+  });
+
+  it('adds nothing for a tank that reports neither', async () => {
+    const { added } = await run({});
+    assert.deepEqual(added, []);
+  });
+});
