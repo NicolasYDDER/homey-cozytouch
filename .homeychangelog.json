@@ -1,7 +1,7 @@
 {
   "1.5.9": {
-    "en": "Fixes Sauter (IC3) towel dryers that could not be switched on or off from Homey.",
-    "fr": "Corrige les sèche-serviettes Sauter (IC3) qui ne pouvaient pas être allumés ou éteints depuis Homey."
+    "en": "Fixes Sauter Kelud Slim towel dryers that could not be switched on or off from Homey.",
+    "fr": "Corrige les sèche-serviettes Sauter Kelud Slim qui ne pouvaient pas être allumés ou éteints depuis Homey."
   },
   "1.5.8": {
     "en": "Fixes syncing stalling for a long time when Cozytouch or Overkiz is failing slowly (502 errors, timeouts): every request now gives up after 60 seconds.",
