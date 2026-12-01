@@ -1,4 +1,8 @@
 {
+  "1.5.10": {
+    "en": "Fixes driver icons being black regardless of theme; they now follow the theme colour and stay visible in dark mode.",
+    "fr": "Corrige les icônes des drivers qui restaient noires quel que soit le thème ; elles suivent désormais la couleur du thème et restent visibles en mode sombre."
+  },
   "1.5.9": {
     "en": "Fixes Sauter Kelud Slim towel dryers that could not be switched on or off from Homey.",
     "fr": "Corrige les sèche-serviettes Sauter Kelud Slim qui ne pouvaient pas être allumés ou éteints depuis Homey."
