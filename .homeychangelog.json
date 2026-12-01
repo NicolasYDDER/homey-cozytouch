@@ -1,4 +1,8 @@
 {
+  "1.5.9": {
+    "en": "Fixes Sauter Kelud Slim towel dryers that could not be switched on or off from Homey.",
+    "fr": "Corrige les sèche-serviettes Sauter Kelud Slim qui ne pouvaient pas être allumés ou éteints depuis Homey."
+  },
   "1.5.8": {
     "en": "Fixes syncing stalling for a long time when Cozytouch or Overkiz is failing slowly (502 errors, timeouts): every request now gives up after 60 seconds.",
     "fr": "Corrige les synchronisations qui restaient bloquées longtemps lorsque Cozytouch ou Overkiz répond mal (erreurs 502, délais dépassés) : chaque requête abandonne désormais après 60 secondes."
