@@ -1,4 +1,8 @@
 {
+  "1.5.10": {
+    "en": "Fixes driver icons being black regardless of theme; they now follow the theme colour and stay visible in dark mode.",
+    "fr": "Corrige les icônes des drivers qui restaient noires quel que soit le thème ; elles suivent désormais la couleur du thème et restent visibles en mode sombre."
+  },
   "1.5.8": {
     "en": "Fixes syncing stalling for a long time when Cozytouch or Overkiz is failing slowly (502 errors, timeouts): every request now gives up after 60 seconds.",
     "fr": "Corrige les synchronisations qui restaient bloquées longtemps lorsque Cozytouch ou Overkiz répond mal (erreurs 502, délais dépassés) : chaque requête abandonne désormais après 60 secondes."

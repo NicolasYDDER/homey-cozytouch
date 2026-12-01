@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.10] - 2026-12-01
+
+### Fixed
+- Driver icons followed no theme (hardcoded black); they now use the theme colour, so they stay visible in dark mode.
+
 ## [1.5.8] - 2026-12-01
 
 ### Fixed
