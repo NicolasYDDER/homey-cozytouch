@@ -5,14 +5,23 @@ const TowelRackCozytouchHandler = require('./handlers/cozytouch');
 const TowelRackOverkizHandler = require('./handlers/overkiz');
 const HeaterOverkizHandler = require('../heater/handlers/overkiz');
 
+/** A towel dryer endpoint, whatever uiClass it is filed under. */
+function isTowelDryerEndpoint(store) {
+  if (/TowelDryer/i.test(store.controllableName || '')) return true;
+  return Array.isArray(store.overkizCommands)
+    && store.overkizCommands.includes('setTowelDryerOperatingMode');
+}
+
 class TowelRackDevice extends CozyTouchDevice {
 
   _createHandler(store, data) {
     const ctx = this._buildHandlerContext(store, data);
     if (this._protocol === 'overkiz') {
       // HeatingSystem devices (e.g. Serenis Premium) use heater-style commands,
-      // while TowelDryer devices use setTowelDryerOperatingMode.
-      if (store.uiClass === 'HeatingSystem') {
+      // while TowelDryer devices use setTowelDryerOperatingMode. Some towel
+      // dryers (Sauter IC3) report uiClass HeatingSystem but reject the heater
+      // commands, so the endpoint's own controllable and commands win.
+      if (store.uiClass === 'HeatingSystem' && !isTowelDryerEndpoint(store)) {
         return new HeaterOverkizHandler(ctx);
       }
       return new TowelRackOverkizHandler(ctx);
@@ -38,3 +47,4 @@ class TowelRackDevice extends CozyTouchDevice {
 }
 
 module.exports = TowelRackDevice;
+module.exports.isTowelDryerEndpoint = isTowelDryerEndpoint;

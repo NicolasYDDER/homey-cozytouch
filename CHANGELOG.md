@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.9] - 2026-12-01
+
+### Fixed
+- **Sauter towel dryers (IC3) could not be switched on or off.** They are filed under the HeatingSystem class, so the app sent the radiator command `setHeatingOnOffState`, which these dryers reject ("No such command"). Towel dryers are now recognised by their own type and commands and use `setTowelDryerOperatingMode`.
+
 ## [1.5.8] - 2026-12-01
 
 ### Fixed
