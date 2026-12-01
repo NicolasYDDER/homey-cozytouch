@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.8] - 2026-12-01
+
+### Fixed
+- **Sync no longer hangs when Cozytouch or Overkiz fails slowly.** The 30 s request timeout was an idle timeout, which never fires when a failing gateway keeps trickling a response, so one request could stall a whole sync cycle (a diagnostic log shows "Sync skipped (previous cycle still running)" for over an hour during a run of 502 errors). Every request now also has a 60 s hard limit.
+
 ## [1.5.7] - 2026-12-01
 
 ### Fixed
