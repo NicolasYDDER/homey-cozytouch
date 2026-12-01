@@ -379,6 +379,11 @@ class CozyTouchApp extends Homey.App {
         await args.device.setAwayMode(args.state === 'on');
       });
 
+    // Fires once, when the level crosses below the threshold (not on every poll under it)
+    this.homey.flow.getDeviceTriggerCard('hot_water_below')
+      .registerRunListener(async (args, state) => state.previous >= args.percentage
+        && state.current < args.percentage);
+
     this.homey.flow.getConditionCard('is_boost')
       .registerRunListener(async (args) => {
         return args.device.getCapabilityValue('cozytouch_boost') === true;

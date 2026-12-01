@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Water heater (Cozytouch/Magellan): hot water available (%)** tile, shown once the tank reports it, plus a **"Hot water available dropped below…"** Flow trigger (fires once when crossing the threshold).
+- **Water heater energy meter** (`meter_power`, kWh) for tanks that report a cumulative consumption counter.
+
 ## [1.5.6] - 2026-10-25
 
 ### Added

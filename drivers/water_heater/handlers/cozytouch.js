@@ -2,6 +2,7 @@
 
 const {
   waterHeaterCapIds,
+  WATER_HEATER_OPTIONAL_CAP_IDS,
   HEATER_MODE_TO_API,
   API_TO_HEATER_MODE,
 } = require('../../../lib/constants/cozytouch-mappings');
@@ -136,6 +137,29 @@ class WaterHeaterCozytouchHandler {
     }
 
     this._applySetpointRange(read(this.caps.MIN_TEMP), read(this.caps.MAX_TEMP));
+
+    await this._updateHotWater(read(WATER_HEATER_OPTIONAL_CAP_IDS.HOT_WATER_AVAILABLE));
+    await this._updateEnergy(read);
+  }
+
+  async _updateHotWater(value) {
+    const percentage = parseInt(value, 10);
+    if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) return;
+    if (await this.ctx.ensureCapability('cozytouch_hot_water')) {
+      this.ctx.setCapability('cozytouch_hot_water', percentage);
+    }
+  }
+
+  // The API counts in Wh, Homey's meter_power in kWh.
+  async _updateEnergy(read) {
+    for (const capId of WATER_HEATER_OPTIONAL_CAP_IDS.ENERGY) {
+      const wh = parseFloat(read(capId));
+      if (!Number.isFinite(wh) || wh < 0) continue;
+      if (await this.ctx.ensureCapability('meter_power')) {
+        this.ctx.setCapability('meter_power', wh / 1000);
+      }
+      return;
+    }
   }
 
   /**
