@@ -1,4 +1,8 @@
 {
+  "1.5.7": {
+    "en": "Cozytouch water heaters can now show the hot water available (%) and an energy meter when the tank reports them, and a new Flow trigger fires when the available hot water drops below a threshold.",
+    "fr": "Les chauffe-eau Cozytouch peuvent désormais afficher l’eau chaude disponible (%) et un compteur d’énergie lorsque le ballon les remonte, et un nouveau déclencheur de Flow se lance quand l’eau chaude disponible passe sous un seuil."
+  },
   "1.5.6": {
     "en": "Ipala / adjustable-setpoint radiators: a new device setting offsets the room temperature Homey shows (-5 to +5 °C) when the Overkiz probe reads consistently warmer or cooler than a reference thermometer. Display only — the radiator setpoint is unchanged.",
     "fr": "Radiateurs Ipala / à consigne réglable : un nouveau réglage d’appareil décale la température ambiante affichée par Homey (−5 à +5 °C) lorsque la sonde Overkiz reste plus chaude ou plus froide qu’un thermomètre de référence. Affichage seulement — la consigne du radiateur n’est pas modifiée."

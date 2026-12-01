@@ -2,7 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.5.7] - 2026-12-01
+
+### Fixed
+- The new `hot_water_below` Flow card failed `homey app validate` (`[[device]]` in its formatted title); corrected.
 
 ### Added
 - **Water heater (Cozytouch/Magellan): hot water available (%)** tile, shown once the tank reports it, plus a **"Hot water available dropped below…"** Flow trigger (fires once when crossing the threshold).

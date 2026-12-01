@@ -1,6 +1,6 @@
 {
   "id": "com.nicolasydder.cozytouch",
-  "version": "1.5.6",
+  "version": "1.5.7",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "platforms": [
@@ -1169,8 +1169,8 @@
           "fr": "L'eau chaude disponible est passée sous..."
         },
         "titleFormatted": {
-          "en": "Hot water available of [[device]] dropped below [[percentage]]%",
-          "fr": "L'eau chaude disponible de [[device]] est passée sous [[percentage]] %"
+          "en": "Hot water available dropped below [[percentage]]%",
+          "fr": "L'eau chaude disponible est passée sous [[percentage]] %"
         },
         "hint": {
           "en": "Triggers once when the available hot water percentage crosses below the threshold.",
