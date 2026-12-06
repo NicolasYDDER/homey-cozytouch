@@ -22,7 +22,9 @@
     "capability_not_supported": "This control does not exist on this device model.",
     "capabilities_unmapped": "This model is not fully supported yet: none of the values the app reads exist on it. Send a diagnostic report so support can be added.",
     "schedule_not_supported": "This device has no weekly comfort schedule to change.",
-    "schedule_failed": "Comfort periods not changed:"
+    "schedule_failed": "Comfort periods not changed:",
+    "away_until_not_supported": "Away mode with a return date is not supported on this water heater yet.",
+    "away_until_failed": "Away mode unchanged:"
   },
   "settings": {
     "sync_interval": "Update interval (seconds)"

@@ -1,6 +1,7 @@
 'use strict';
 
 const { getStateValue } = require('../../../lib/constants/overkiz-mappings');
+const { addDays, parseFlowDateTime, checkAwayEnd } = require('../../../lib/helpers/away-dates');
 
 /**
  * Overkiz handler for AtlanticDomesticHotWaterProductionMBLComponent
@@ -119,9 +120,28 @@ class WaterHeaterOverkizMblHandler {
     }
   }
 
-  async _turnAwayOn() {
+  /**
+   * Away mode with a return date: the tank stays off until `until` and the
+   * device resumes its normal mode by itself.
+   * @param {{days?: number, date?: string, time?: string}} until - either a
+   *   number of days from now, or a Flow date (dd-mm-yyyy) and optional time (HH:mm)
+   */
+  async setAwayUntil(until) {
     const start = nowDateDict(new Date(), this.ctx.timezone);
-    const end = oneYearLater(start);
+    const end = until.days !== undefined
+      ? addDays(start, Math.round(Number(until.days)))
+      : parseFlowDateTime(until.date, until.time);
+    checkAwayEnd(start, end);
+    // Precaution: end any running absence before programming the new dates.
+    // Not proven necessary (the phone app does not do it).
+    await this.ctx.executeCommand(CMD.SET_ABSENCE_MODE, ['off']);
+    await this._turnAwayOn(start, end);
+    this.ctx.setCapability('cozytouch_heating_mode', 'off');
+    this.ctx.setCapability('cozytouch_away_mode', true);
+    return end;
+  }
+
+  async _turnAwayOn(start = nowDateDict(new Date(), this.ctx.timezone), end = oneYearLater(start)) {
     await this.ctx.executeCommand(CMD.SET_DATE_TIME, [start]);
     await this.ctx.executeCommand(CMD.SET_ABSENCE_START, [start]);
     await this.ctx.executeCommand(CMD.SET_ABSENCE_END, [end]);

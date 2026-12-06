@@ -1612,6 +1612,81 @@
         ]
       },
       {
+        "id": "set_away_for_days",
+        "title": {
+          "en": "Turn away mode on for a number of days",
+          "fr": "Activer le mode absence pendant un nombre de jours"
+        },
+        "titleFormatted": {
+          "en": "Turn away mode on for [[days]] days on [[device]]",
+          "fr": "Mode absence pendant [[days]] jours pour [[device]]"
+        },
+        "hint": {
+          "en": "The water heater stays off and resumes by itself at the same time of day, after the given number of days. Supported on Égéo (MBL) water heaters.",
+          "fr": "Le chauffe-eau reste à l'arrêt et repart tout seul à la même heure, au bout du nombre de jours indiqué. Pris en charge sur les chauffe-eau Égéo (MBL)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "capabilities=cozytouch_away_mode"
+          },
+          {
+            "type": "number",
+            "name": "days",
+            "title": {
+              "en": "Days",
+              "fr": "Jours"
+            },
+            "min": 1,
+            "max": 365,
+            "step": 1,
+            "placeholder": {
+              "en": "7",
+              "fr": "7"
+            }
+          }
+        ]
+      },
+      {
+        "id": "set_away_until",
+        "title": {
+          "en": "Turn away mode on until a date",
+          "fr": "Activer le mode absence jusqu'à une date"
+        },
+        "titleFormatted": {
+          "en": "Turn away mode on until [[date]] at [[time]] on [[device]]",
+          "fr": "Mode absence jusqu'au [[date]] à [[time]] pour [[device]]"
+        },
+        "hint": {
+          "en": "The water heater stays off and resumes by itself at the return date and time (Homey's time zone). Plan the return a few hours early so the water is hot when you arrive. Supported on Égéo (MBL) water heaters.",
+          "fr": "Le chauffe-eau reste à l'arrêt et repart tout seul à la date et l'heure de retour (fuseau horaire du Homey). Prévoyez le retour quelques heures avant votre arrivée pour trouver l'eau chaude. Pris en charge sur les chauffe-eau Égéo (MBL)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "capabilities=cozytouch_away_mode"
+          },
+          {
+            "type": "date",
+            "name": "date",
+            "title": {
+              "en": "Return date",
+              "fr": "Date de retour"
+            }
+          },
+          {
+            "type": "time",
+            "name": "time",
+            "title": {
+              "en": "Return time",
+              "fr": "Heure de retour"
+            }
+          }
+        ]
+      },
+      {
         "id": "set_comfort_periods",
         "title": {
           "en": "Set comfort periods",
