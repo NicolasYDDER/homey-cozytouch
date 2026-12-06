@@ -623,3 +623,30 @@ describe('Magellan hot water and energy tiles', () => {
     assert.deepEqual(added, []);
   });
 });
+
+describe('MBL date dict (setDateTime / absence dates)', () => {
+  const { nowDateDict, oneYearLater } = OverkizMblHandler;
+
+  it('counts Sunday as 6, not 7 (Lua driver rejects 7)', () => {
+    // Sunday 6 December 2026, 14:48:54 UTC = 15:48:54 in Paris
+    assert.deepEqual(nowDateDict(new Date('2026-12-06T14:48:54Z'), 'Europe/Paris'), {
+      year: 2026, month: 12, day: 6, hour: 15, minute: 48, second: 54, weekday: 6,
+    });
+  });
+
+  it('counts Monday as 0 and every day stays in 0..6', () => {
+    for (let i = 0; i < 7; i++) {
+      assert.equal(nowDateDict(new Date(Date.UTC(2026, 11, 7 + i, 12)), 'Europe/Paris').weekday, i);
+    }
+  });
+
+  it('uses the local date across midnight', () => {
+    const d = nowDateDict(new Date('2026-12-06T23:30:00Z'), 'Europe/Paris');
+    assert.deepEqual([d.day, d.hour, d.weekday], [7, 0, 0]);
+  });
+
+  it('end date one year later stays valid on 29 February', () => {
+    const end = oneYearLater({ year: 2028, month: 2, day: 29, hour: 8, minute: 0, second: 0, weekday: 1 });
+    assert.deepEqual([end.year, end.day, end.weekday], [2029, 28, 2]);
+  });
+});

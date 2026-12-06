@@ -1145,6 +1145,8 @@ it needs a second account to confirm which pair a product actually honours.
 | Set Pass Cozytouch mode | Change the Pass module level | `level`: off, frostprotection, eco, comfort-2, comfort-1, comfort |
 | Turn boost on or off | Start or stop boost (water heater) | `state`: on, off |
 | Turn away mode on or off | Start or stop away / absence mode (water heater) | `state`: on, off |
+| Turn away mode on for a number of days | Away mode that ends by itself, same time of day (Égéo / MBL water heater) | `days`: 1 to 365 |
+| Turn away mode on until a date | Away mode that ends by itself at the return date and time (Égéo / MBL water heater) | `date`, `time` (Homey time zone) |
 
 Target temperature has no app card: Homey's built-in **Set the target temperature** action works on every device that exposes it.
 

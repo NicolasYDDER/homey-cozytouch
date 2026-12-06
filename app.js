@@ -379,6 +379,16 @@ class CozyTouchApp extends Homey.App {
         await args.device.setAwayMode(args.state === 'on');
       });
 
+    this.homey.flow.getActionCard('set_away_for_days')
+      .registerRunListener(async (args) => {
+        await args.device.setAwayUntil({ days: args.days });
+      });
+
+    this.homey.flow.getActionCard('set_away_until')
+      .registerRunListener(async (args) => {
+        await args.device.setAwayUntil({ date: args.date, time: args.time });
+      });
+
     // Fires once, when the level crosses below the threshold (not on every poll under it)
     this.homey.flow.getDeviceTriggerCard('hot_water_below')
       .registerRunListener(async (args, state) => state.previous >= args.percentage

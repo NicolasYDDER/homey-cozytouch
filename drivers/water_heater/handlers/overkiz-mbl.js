@@ -1,6 +1,7 @@
 'use strict';
 
 const { getStateValue } = require('../../../lib/constants/overkiz-mappings');
+const { addDays, parseFlowDateTime, checkAwayEnd } = require('../../../lib/helpers/away-dates');
 
 /**
  * Overkiz handler for AtlanticDomesticHotWaterProductionMBLComponent
@@ -35,17 +36,47 @@ const MODE_TO_DHW = {
   auto: 'autoMode',
 };
 
-function nowDateDict() {
-  const d = new Date();
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/**
+ * Date dict expected by the MBL Lua driver (setDateTime, setAbsence*Date).
+ * The device clock is local time, so the parts are taken in the Homey
+ * timezone (Homey apps run in UTC). weekday counts Monday = 0 to Sunday = 6:
+ * the driver rejects 7 ("Invalid or missing field weekday").
+ * @param {Date} [date]
+ * @param {string} [timeZone] - IANA name, e.g. Europe/Paris
+ */
+function nowDateDict(date = new Date(), timeZone) {
+  const parts = {};
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+    weekday: 'short',
+  }).formatToParts(date).forEach(({ type, value }) => { parts[type] = value; });
   return {
-    year: d.getFullYear(),
-    month: d.getMonth() + 1,
-    day: d.getDate(),
-    hour: d.getHours(),
-    minute: d.getMinutes(),
-    second: d.getSeconds(),
-    weekday: ((d.getDay() + 6) % 7) + 1,
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    hour: Number(parts.hour),
+    minute: Number(parts.minute),
+    second: Number(parts.second),
+    weekday: WEEKDAYS.indexOf(parts.weekday),
   };
+}
+
+/** Same date one year later; 29 February becomes 28 February. */
+function oneYearLater(start) {
+  const end = { ...start, year: start.year + 1 };
+  if (end.month === 2 && end.day === 29) end.day = 28;
+  // Keep the weekday consistent with the new date.
+  end.weekday = (new Date(Date.UTC(end.year, end.month - 1, end.day)).getUTCDay() + 6) % 7;
+  return end;
 }
 
 class WaterHeaterOverkizMblHandler {
@@ -89,9 +120,28 @@ class WaterHeaterOverkizMblHandler {
     }
   }
 
-  async _turnAwayOn() {
-    const start = nowDateDict();
-    const end = { ...start, year: start.year + 1 };
+  /**
+   * Away mode with a return date: the tank stays off until `until` and the
+   * device resumes its normal mode by itself.
+   * @param {{days?: number, date?: string, time?: string}} until - either a
+   *   number of days from now, or a Flow date (dd-mm-yyyy) and optional time (HH:mm)
+   */
+  async setAwayUntil(until) {
+    const start = nowDateDict(new Date(), this.ctx.timezone);
+    const end = until.days !== undefined
+      ? addDays(start, Math.round(Number(until.days)))
+      : parseFlowDateTime(until.date, until.time);
+    checkAwayEnd(start, end);
+    // Precaution: end any running absence before programming the new dates.
+    // Not proven necessary (the phone app does not do it).
+    await this.ctx.executeCommand(CMD.SET_ABSENCE_MODE, ['off']);
+    await this._turnAwayOn(start, end);
+    this.ctx.setCapability('cozytouch_heating_mode', 'off');
+    this.ctx.setCapability('cozytouch_away_mode', true);
+    return end;
+  }
+
+  async _turnAwayOn(start = nowDateDict(new Date(), this.ctx.timezone), end = oneYearLater(start)) {
     await this.ctx.executeCommand(CMD.SET_DATE_TIME, [start]);
     await this.ctx.executeCommand(CMD.SET_ABSENCE_START, [start]);
     await this.ctx.executeCommand(CMD.SET_ABSENCE_END, [end]);
@@ -133,3 +183,5 @@ class WaterHeaterOverkizMblHandler {
 }
 
 module.exports = WaterHeaterOverkizMblHandler;
+module.exports.nowDateDict = nowDateDict;
+module.exports.oneYearLater = oneYearLater;

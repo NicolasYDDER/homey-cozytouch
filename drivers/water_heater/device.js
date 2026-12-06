@@ -13,6 +13,7 @@ const { waterHeaterCapIds } = require('../../lib/constants/cozytouch-mappings');
 const { isPassApcDhw } = require('../../lib/helpers/overkiz-device');
 const { pickCommand } = require('../../lib/helpers/overkiz-commands');
 const { passApcDhwHasAway } = require('../../lib/helpers/pass-apc-dhw');
+const { AwayDateError } = require('../../lib/helpers/away-dates');
 
 const POST_COMMAND_REFRESH_DELAY_MS = 3000;
 
@@ -105,6 +106,26 @@ class WaterHeaterDevice extends CozyTouchDevice {
       this._registerCapability('cozytouch_boost', withRefresh((value) =>
         this._handler.setBoost(value)));
     }
+  }
+
+  /**
+   * Flow action: away mode until a return date, after which the tank resumes
+   * by itself. Only tanks whose driver takes absence dates (MBL) support it.
+   * @param {{days?: number, date?: string, time?: string}} until
+   */
+  async setAwayUntil(until) {
+    if (typeof this._handler.setAwayUntil !== 'function') {
+      throw new Error(this.homey.__('errors.away_until_not_supported'));
+    }
+    try {
+      await this._handler.setAwayUntil(until);
+    } catch (err) {
+      if (err instanceof AwayDateError) {
+        throw new Error(`${this.homey.__('errors.away_until_failed')} ${err.message}`);
+      }
+      throw err;
+    }
+    this._schedulePostCommandRefresh();
   }
 
   // After a user command, the Cozytouch API needs a moment to reflect the new

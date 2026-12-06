@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Away mode with a return date on Égéo (MBL) water heaters.** Two Flow actions, *Turn away mode on for a number of days* and *Turn away mode on until a date*, set the absence end date so the tank resumes by itself. Until now Off and away mode always programmed a one-year absence, so leaving for a week meant a second trip through the Cozytouch phone app. The return is taken in Homey's time zone; a date in the past, more than a year away, or that does not exist is refused before any command is sent.
+
 ## [1.5.10] - 2026-12-01
 
 ### Fixed
