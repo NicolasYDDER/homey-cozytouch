@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 - **Away mode with a return date on Égéo (MBL) water heaters.** Two Flow actions, *Turn away mode on for a number of days* and *Turn away mode on until a date*, set the absence end date so the tank resumes by itself. Until now Off and away mode always programmed a one-year absence, so leaving for a week meant a second trip through the Cozytouch phone app. The return is taken in Homey's time zone; a date in the past, more than a year away, or that does not exist is refused before any command is sent.
 
+- **Showers remaining, mixed water at 40 °C (litres), heating now and energy on MBL water heaters.** Each reading is added to the device once the tank reports it. The litres are shower-temperature water after mixing with cold, so they can exceed the tank size (77 L from a 40 L tank at 64 °C). New Flow cards: *Showers remaining dropped below*, *Started / Stopped heating water* and the condition *Water is being heated*. Energy comes from the tank's own counter and feeds Homey Energy.
+
 ## [1.5.10] - 2026-12-01
 
 ### Fixed

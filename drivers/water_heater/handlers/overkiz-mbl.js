@@ -1,6 +1,7 @@
 'use strict';
 
 const { getStateValue } = require('../../../lib/constants/overkiz-mappings');
+const { isElectricEnergySensor, findStackSibling } = require('../../../lib/helpers/overkiz-device');
 const { addDays, parseFlowDateTime, checkAwayEnd } = require('../../../lib/helpers/away-dates');
 
 /**
@@ -28,6 +29,13 @@ const STATES = {
   DHW_ABSENCE: 'modbuslink:DHWAbsenceModeState',
   MIDDLE_WATER_TEMP: 'modbuslink:MiddleWaterTemperatureState',
   WATER_TARGET_TEMP: 'core:WaterTargetTemperatureState',
+  SHOWERS_REMAINING: 'core:NumberOfShowerRemainingState',
+  // Litres of warm water once mixed with cold, not a percentage and not the tank
+  // content: a 40 L tank at 64 °C reports 77, which matches mixing down to 40 °C.
+  REMAINING_HOT_WATER: 'core:RemainingHotWaterState',
+  HEATING_STATUS: 'core:HeatingStatusState',
+  // On a sibling endpoint (#2), in Wh
+  ELECTRIC_ENERGY: 'core:ElectricEnergyConsumptionState',
 };
 
 const MODE_TO_DHW = {
@@ -77,6 +85,12 @@ function oneYearLater(start) {
   // Keep the weekday consistent with the new date.
   end.weekday = (new Date(Date.UTC(end.year, end.month - 1, end.day)).getUTCDay() + 6) % 7;
   return end;
+}
+
+function toNumber(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
 }
 
 class WaterHeaterOverkizMblHandler {
@@ -148,6 +162,47 @@ class WaterHeaterOverkizMblHandler {
     await this.ctx.executeCommand(CMD.SET_ABSENCE_MODE, ['prog']);
   }
 
+  /** Add the capability the first time the tank reports a value for it. */
+  async _showReading(capability, value) {
+    if (value !== null && await this.ctx.ensureCapability(capability)) {
+      this.ctx.setCapability(capability, value);
+    }
+  }
+
+  /**
+   * Cumulated consumption in Wh, from the counter endpoint of the tank. A failed
+   * lookup is retried on the next poll; "there is none" is remembered.
+   */
+  async _readEnergyWh() {
+    try {
+      if (this._energySensorUrl === undefined) {
+        const devices = await this.ctx.api.getDevices();
+        const sensor = findStackSibling(devices, this.ctx.deviceURL, isElectricEnergySensor);
+        this._energySensorUrl = sensor ? sensor.deviceURL : null;
+      }
+      if (!this._energySensorUrl) return null;
+      const states = await this.ctx.api.getDeviceState(this._energySensorUrl);
+      return toNumber(getStateValue(states, STATES.ELECTRIC_ENERGY));
+    } catch (err) {
+      this.ctx.log(`Energy counter unavailable: ${err.message}`);
+      return null;
+    }
+  }
+
+  async _updateReadings(states) {
+    await this._showReading('cozytouch_showers_remaining',
+      toNumber(getStateValue(states, STATES.SHOWERS_REMAINING)));
+    await this._showReading('cozytouch_hot_water_volume',
+      toNumber(getStateValue(states, STATES.REMAINING_HOT_WATER)));
+
+    const heating = getStateValue(states, STATES.HEATING_STATUS);
+    await this._showReading('cozytouch_heating',
+      heating === null ? null : ['on', 'heating'].includes(String(heating).toLowerCase()));
+
+    const wh = await this._readEnergyWh();
+    await this._showReading('meter_power', wh === null ? null : wh / 1000);
+  }
+
   async updateState() {
     const states = await this.ctx.getDeviceState();
 
@@ -160,6 +215,8 @@ class WaterHeaterOverkizMblHandler {
     const boostState = getStateValue(states, STATES.DHW_BOOST);
     const isBoost = boostState === 'on' || boostState === 'prog';
     this.ctx.setCapability('cozytouch_boost', isBoost);
+
+    await this._updateReadings(states);
 
     const absenceState = getStateValue(states, STATES.DHW_ABSENCE);
     const isAway = absenceState === 'on' || absenceState === 'prog';

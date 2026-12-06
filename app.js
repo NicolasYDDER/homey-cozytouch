@@ -394,6 +394,15 @@ class CozyTouchApp extends Homey.App {
       .registerRunListener(async (args, state) => state.previous >= args.percentage
         && state.current < args.percentage);
 
+    this.homey.flow.getDeviceTriggerCard('showers_below')
+      .registerRunListener(async (args, state) => state.previous >= args.showers
+        && state.current < args.showers);
+
+    this.homey.flow.getConditionCard('is_heating')
+      .registerRunListener(async (args) => {
+        return args.device.getCapabilityValue('cozytouch_heating') === true;
+      });
+
     this.homey.flow.getConditionCard('is_boost')
       .registerRunListener(async (args) => {
         return args.device.getCapabilityValue('cozytouch_boost') === true;

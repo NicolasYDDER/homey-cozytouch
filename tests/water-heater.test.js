@@ -650,3 +650,65 @@ describe('MBL date dict (setDateTime / absence dates)', () => {
     assert.deepEqual([end.year, end.day, end.weekday], [2029, 28, 2]);
   });
 });
+
+describe('MBL readings', () => {
+  const URL = 'modbuslink://1234-5678-9012/1#1';
+  const COUNTER = 'modbuslink://1234-5678-9012/1#2';
+  // From a real Thermor Malicio in away mode
+  const TANK = [
+    { name: 'core:NumberOfShowerRemainingState', value: 4 },
+    { name: 'core:RemainingHotWaterState', value: 77 },
+    { name: 'core:HeatingStatusState', value: 'off' },
+    { name: 'modbuslink:DHWAbsenceModeState', value: 'prog' },
+  ];
+
+  const read = async (states, devices) => {
+    const set = {};
+    const handler = new OverkizMblHandler({
+      deviceURL: URL,
+      log: () => {},
+      getDeviceState: async () => states,
+      ensureCapability: async () => true,
+      setCapability: (name, value) => { set[name] = value; },
+      api: {
+        getDevices: async () => devices,
+        getDeviceState: async (url) => {
+          assert.equal(url, COUNTER);
+          return [{ name: 'core:ElectricEnergyConsumptionState', value: 1001292 }];
+        },
+      },
+    });
+    await handler.updateState();
+    return set;
+  };
+
+  const SENSOR = {
+    deviceURL: COUNTER,
+    widget: 'CumulativeElectricPowerConsumptionSensor',
+    uiClass: 'ElectricitySensor',
+    controllableName: 'modbuslink:DHWCumulatedElectricalEnergyConsumptionMBLSystemDeviceSensor',
+  };
+
+  it('shows the readings, also in away mode', async () => {
+    const set = await read(TANK, [SENSOR]);
+    assert.equal(set.cozytouch_showers_remaining, 4);
+    assert.equal(set.cozytouch_hot_water_volume, 77);
+    assert.equal(set.cozytouch_heating, false);
+    assert.equal(set.meter_power, 1001.292);
+    assert.equal(set.cozytouch_away_mode, true);
+  });
+
+  it('reads both spellings of a running heating element', async () => {
+    for (const value of ['on', 'heating', 'Heating']) {
+      const set = await read([{ name: 'core:HeatingStatusState', value }], []);
+      assert.equal(set.cozytouch_heating, true, value);
+    }
+  });
+
+  it('adds nothing a tank does not report', async () => {
+    const set = await read([], []);
+    for (const name of ['cozytouch_showers_remaining', 'cozytouch_hot_water_volume', 'cozytouch_heating', 'meter_power']) {
+      assert.equal(name in set, false, name);
+    }
+  });
+});

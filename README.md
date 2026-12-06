@@ -1133,6 +1133,8 @@ it needs a second account to confirm which pair a product actually honours.
 | Zone Control HVAC mode changed | Fires when the Shogun main unit mode changes | `mode` (string) |
 | Boost turned on / off | Fires when boost starts or stops (water heater) | — |
 | Away mode turned on / off | Fires when away mode starts or stops (water heater) | — |
+| Showers remaining dropped below... | Fires once when the count crosses below the threshold (MBL water heater) | `showers` (number) |
+| Started / stopped heating water | Fires when the tank starts or stops heating (MBL water heater) | — |
 
 ### Actions
 
@@ -1160,6 +1162,7 @@ Target temperature has no app card: Homey's built-in **Set the target temperatur
 | Zone mode is... | Check a Shogun zone mode | `mode`: off, manual, prog |
 | Boost is on | Check whether boost is running (water heater) | — |
 | Away mode is on | Check whether away mode is on (water heater) | — |
+| Water is being heated | Check whether the tank is heating right now (MBL water heater) | — |
 
 Modes a device has no command for are rejected with an error instead of being silently ignored: a water heater accepts Off / Manual / Eco (+ Auto except on Égéo MBL tanks, where Auto is the same as Eco), not Program; a heat pump circuit accepts Off / Manual / Program, and a heating-only heat pump refuses Cool / Dry / Auto.
 
