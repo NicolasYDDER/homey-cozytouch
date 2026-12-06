@@ -623,3 +623,92 @@ describe('Magellan hot water and energy tiles', () => {
     assert.deepEqual(added, []);
   });
 });
+
+describe('MBL date dict (setDateTime / absence dates)', () => {
+  const { nowDateDict, oneYearLater } = OverkizMblHandler;
+
+  it('counts Sunday as 6, not 7 (Lua driver rejects 7)', () => {
+    // Sunday 6 December 2026, 14:48:54 UTC = 15:48:54 in Paris
+    assert.deepEqual(nowDateDict(new Date('2026-12-06T14:48:54Z'), 'Europe/Paris'), {
+      year: 2026, month: 12, day: 6, hour: 15, minute: 48, second: 54, weekday: 6,
+    });
+  });
+
+  it('counts Monday as 0 and every day stays in 0..6', () => {
+    for (let i = 0; i < 7; i++) {
+      assert.equal(nowDateDict(new Date(Date.UTC(2026, 11, 7 + i, 12)), 'Europe/Paris').weekday, i);
+    }
+  });
+
+  it('uses the local date across midnight', () => {
+    const d = nowDateDict(new Date('2026-12-06T23:30:00Z'), 'Europe/Paris');
+    assert.deepEqual([d.day, d.hour, d.weekday], [7, 0, 0]);
+  });
+
+  it('end date one year later stays valid on 29 February', () => {
+    const end = oneYearLater({ year: 2028, month: 2, day: 29, hour: 8, minute: 0, second: 0, weekday: 1 });
+    assert.deepEqual([end.year, end.day, end.weekday], [2029, 28, 2]);
+  });
+});
+
+describe('MBL readings', () => {
+  const URL = 'modbuslink://1234-5678-9012/1#1';
+  const COUNTER = 'modbuslink://1234-5678-9012/1#2';
+  // From a real Thermor Malicio in away mode
+  const TANK = [
+    { name: 'core:NumberOfShowerRemainingState', value: 4 },
+    { name: 'core:RemainingHotWaterState', value: 77 },
+    { name: 'core:HeatingStatusState', value: 'off' },
+    { name: 'modbuslink:DHWAbsenceModeState', value: 'prog' },
+  ];
+
+  const read = async (states, devices) => {
+    const set = {};
+    const handler = new OverkizMblHandler({
+      deviceURL: URL,
+      log: () => {},
+      getDeviceState: async () => states,
+      ensureCapability: async () => true,
+      setCapability: (name, value) => { set[name] = value; },
+      api: {
+        getDevices: async () => devices,
+        getDeviceState: async (url) => {
+          assert.equal(url, COUNTER);
+          return [{ name: 'core:ElectricEnergyConsumptionState', value: 1001292 }];
+        },
+      },
+    });
+    await handler.updateState();
+    return set;
+  };
+
+  const SENSOR = {
+    deviceURL: COUNTER,
+    widget: 'CumulativeElectricPowerConsumptionSensor',
+    uiClass: 'ElectricitySensor',
+    controllableName: 'modbuslink:DHWCumulatedElectricalEnergyConsumptionMBLSystemDeviceSensor',
+  };
+
+  it('shows the readings, also in away mode', async () => {
+    const set = await read(TANK, [SENSOR]);
+    assert.equal(set.cozytouch_showers_remaining, 4);
+    assert.equal(set.cozytouch_hot_water_volume, 77);
+    assert.equal(set.cozytouch_heating, false);
+    assert.equal(set.meter_power, 1001.292);
+    assert.equal(set.cozytouch_away_mode, true);
+  });
+
+  it('reads both spellings of a running heating element', async () => {
+    for (const value of ['on', 'heating', 'Heating']) {
+      const set = await read([{ name: 'core:HeatingStatusState', value }], []);
+      assert.equal(set.cozytouch_heating, true, value);
+    }
+  });
+
+  it('adds nothing a tank does not report', async () => {
+    const set = await read([], []);
+    for (const name of ['cozytouch_showers_remaining', 'cozytouch_hot_water_volume', 'cozytouch_heating', 'meter_power']) {
+      assert.equal(name in set, false, name);
+    }
+  });
+});

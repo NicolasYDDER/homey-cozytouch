@@ -912,6 +912,54 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor"
+    },
+    "cozytouch_showers_remaining": {
+      "type": "number",
+      "title": {
+        "en": "Showers remaining",
+        "fr": "Douches restantes"
+      },
+      "min": 0,
+      "decimals": 0,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "cozytouch_hot_water_volume": {
+      "type": "number",
+      "title": {
+        "en": "Mixed water at 40 °C",
+        "fr": "Eau mélangée à 40 °C"
+      },
+      "units": {
+        "en": "L"
+      },
+      "min": 0,
+      "decimals": 0,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "cozytouch_heating": {
+      "type": "boolean",
+      "title": {
+        "en": "Heating now",
+        "fr": "Chauffe en cours"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Started heating",
+        "fr": "Chauffe démarrée"
+      },
+      "insightsTitleFalse": {
+        "en": "Stopped heating",
+        "fr": "Chauffe arrêtée"
+      }
     }
   },
   "flow": {
@@ -1207,6 +1255,90 @@
               "fr": "Pourcentage"
             },
             "example": 25
+          }
+        ]
+      },
+      {
+        "id": "showers_below",
+        "title": {
+          "en": "Showers remaining dropped below...",
+          "fr": "Le nombre de douches restantes est passé sous..."
+        },
+        "titleFormatted": {
+          "en": "Showers remaining on [[device]] dropped below [[showers]]",
+          "fr": "Le nombre de douches restantes de [[device]] est passé sous [[showers]]"
+        },
+        "hint": {
+          "en": "Triggers once when the number of showers left crosses below the threshold.",
+          "fr": "Se déclenche une fois lorsque le nombre de douches restantes passe sous le seuil."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "capabilities=cozytouch_showers_remaining"
+          },
+          {
+            "type": "number",
+            "name": "showers",
+            "title": {
+              "en": "Showers",
+              "fr": "Douches"
+            },
+            "min": 1,
+            "max": 20,
+            "step": 1,
+            "placeholder": {
+              "en": "2",
+              "fr": "2"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "showers",
+            "type": "number",
+            "title": {
+              "en": "Showers",
+              "fr": "Douches"
+            },
+            "example": 1
+          }
+        ]
+      },
+      {
+        "id": "heating_started",
+        "title": {
+          "en": "Started heating water",
+          "fr": "La chauffe de l'eau a démarré"
+        },
+        "titleFormatted": {
+          "en": "[[device]] started heating water",
+          "fr": "[[device]] a commencé à chauffer l'eau"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "capabilities=cozytouch_heating"
+          }
+        ]
+      },
+      {
+        "id": "heating_stopped",
+        "title": {
+          "en": "Stopped heating water",
+          "fr": "La chauffe de l'eau s'est arrêtée"
+        },
+        "titleFormatted": {
+          "en": "[[device]] stopped heating water",
+          "fr": "[[device]] a arrêté de chauffer l'eau"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "capabilities=cozytouch_heating"
           }
         ]
       }
@@ -1608,6 +1740,81 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "set_away_for_days",
+        "title": {
+          "en": "Turn away mode on for a number of days",
+          "fr": "Activer le mode absence pendant un nombre de jours"
+        },
+        "titleFormatted": {
+          "en": "Turn away mode on for [[days]] days on [[device]]",
+          "fr": "Mode absence pendant [[days]] jours pour [[device]]"
+        },
+        "hint": {
+          "en": "The water heater stays off and resumes by itself at the same time of day, after the given number of days. Supported on Égéo (MBL) water heaters.",
+          "fr": "Le chauffe-eau reste à l'arrêt et repart tout seul à la même heure, au bout du nombre de jours indiqué. Pris en charge sur les chauffe-eau Égéo (MBL)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "capabilities=cozytouch_away_mode"
+          },
+          {
+            "type": "number",
+            "name": "days",
+            "title": {
+              "en": "Days",
+              "fr": "Jours"
+            },
+            "min": 1,
+            "max": 365,
+            "step": 1,
+            "placeholder": {
+              "en": "7",
+              "fr": "7"
+            }
+          }
+        ]
+      },
+      {
+        "id": "set_away_until",
+        "title": {
+          "en": "Turn away mode on until a date",
+          "fr": "Activer le mode absence jusqu'à une date"
+        },
+        "titleFormatted": {
+          "en": "Turn away mode on until [[date]] at [[time]] on [[device]]",
+          "fr": "Mode absence jusqu'au [[date]] à [[time]] pour [[device]]"
+        },
+        "hint": {
+          "en": "The water heater stays off and resumes by itself at the return date and time (Homey's time zone). Plan the return a few hours early so the water is hot when you arrive. Supported on Égéo (MBL) water heaters.",
+          "fr": "Le chauffe-eau reste à l'arrêt et repart tout seul à la date et l'heure de retour (fuseau horaire du Homey). Prévoyez le retour quelques heures avant votre arrivée pour trouver l'eau chaude. Pris en charge sur les chauffe-eau Égéo (MBL)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "capabilities=cozytouch_away_mode"
+          },
+          {
+            "type": "date",
+            "name": "date",
+            "title": {
+              "en": "Return date",
+              "fr": "Date de retour"
+            }
+          },
+          {
+            "type": "time",
+            "name": "time",
+            "title": {
+              "en": "Return time",
+              "fr": "Heure de retour"
+            }
           }
         ]
       },
@@ -2071,6 +2278,24 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "is_heating",
+        "title": {
+          "en": "Water !{{is|is not}} being heated",
+          "fr": "L'eau !{{est|n'est pas}} en train de chauffer"
+        },
+        "titleFormatted": {
+          "en": "[[device]] !{{is|is not}} heating water",
+          "fr": "[[device]] !{{est|n'est pas}} en train de chauffer l'eau"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "capabilities=cozytouch_heating"
           }
         ]
       }
