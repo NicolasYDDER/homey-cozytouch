@@ -1007,7 +1007,7 @@ Mapped from two user-submitted reports — an Alféa Excellia M DUO diagnostic l
 |--------|------|------|-------------|
 | 7 | HVAC mode | int | 0=off, 4=heat — **not** the current temperature (same as towel racks) |
 | 40 | Target temperature | float | Heating setpoint; cap 17 carries the *applied* one (7 °C frost protection when off) |
-| 117 / 118 | Current temperature | float | Room temperature, z-indexed per zone: 117 on `ROOM_0`, 118 on `ROOM_1` |
+| 117 / 118 | Current temperature | float | Room temperature, z-indexed per zone: 117 on `ROOM_0`, 118 on `ROOM_1`. A 2026 Extensa S Duo sends its only probe as **117 on `ROOM_1`** (and nothing on `ROOM_0`), so `ROOM_1` falls back to 117 when 118 is absent |
 | 177 | Target temp cool | float | `target_cool_temperature`; unreachable on a heating-only unit |
 | 160 / 161 | Setpoint min / max | float | Same IDs as the default block |
 | — | Fan / swing | — | **Do not exist**: mapped to `null` since 1.4.11, so no tile is offered |

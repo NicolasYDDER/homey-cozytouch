@@ -262,6 +262,17 @@ describe('Alfea Extensa Duo tank capability profile (productId 47)', () => {
   // upstream's reference table names only 0, 3 and 4 for this model too, so it
   // cannot be named without guessing. Dropped in silence, the picker kept
   // whatever it last held and showed a mode the tank was not in for three days.
+  // Switched off in the Cozytouch app, the tank reports 86=0 and still 87=2.
+  // The unnamed mode used to skip the whole branch, so the tile never went Off.
+  it('shows Off when the tank is off, even on an unnamed mode', async () => {
+    const ctx = fakeCtx();
+    ctx.getCapabilities = async () => EXTENSA_CAPS.map((c) => (
+      c.capabilityId === 86 ? { ...c, value: '0' } : c));
+    await new CozytouchHandler(ctx).updateState();
+
+    assert.equal(ctx.values.cozytouch_heating_mode, 'off');
+  });
+
   it('says an unnamed mode out loud instead of leaving a stale one on the tile', async () => {
     const ctx = fakeCtx();
     const logs = [];

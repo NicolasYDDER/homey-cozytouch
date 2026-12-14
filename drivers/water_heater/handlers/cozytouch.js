@@ -114,10 +114,16 @@ class WaterHeaterCozytouchHandler {
     const isOn = onOff === null || onOff === '1' || onOff === 1 || onOff === true;
 
     const mode = read(this.caps.HEATING_MODE);
-    if (mode !== null) {
+    if (!isOn) {
+      // Off is decided by the on/off capability alone. A tank switched off in the
+      // Cozytouch app can still report a mode this app has no name for (an Extensa
+      // tank reads 86=0, 87=2), and waiting for a nameable mode left the tile on
+      // whatever it showed before.
+      this.ctx.setCapability('cozytouch_heating_mode', 'off');
+    } else if (mode !== null) {
       const modeStr = API_TO_HEATER_MODE[parseInt(mode, 10)];
       if (modeStr) {
-        this.ctx.setCapability('cozytouch_heating_mode', isOn ? modeStr : 'off');
+        this.ctx.setCapability('cozytouch_heating_mode', modeStr);
       } else {
         this._reportUnmappedMode(mode);
       }

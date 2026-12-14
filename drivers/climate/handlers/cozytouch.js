@@ -84,7 +84,8 @@ class ClimateCozytouchHandler {
     // count as a value this app failed to find (see _reportCapabilityCoverage).
     const read = (capId) => (capId ? this.ctx.getCapValue(caps, capId) : null);
 
-    const currentTemp = read(this.caps.CURRENT_TEMP);
+    let currentTemp = read(this.caps.CURRENT_TEMP);
+    if (currentTemp === null) currentTemp = read(this.caps.CURRENT_TEMP_FALLBACK);
     if (currentTemp !== null) this.ctx.setCapability('measure_temperature', parseFloat(currentTemp));
 
     const hvacMode = read(this.caps.HVAC_MODE);

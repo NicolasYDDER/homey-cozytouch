@@ -156,6 +156,25 @@ describe('Magellan climate capability IDs per product', () => {
     assert.equal(ctx.values.measure_temperature, 20.84);
   });
 
+  // 2026 Alfea Extensa S Duo (user report, app 1.5.4): ROOM_0 sends no probe and
+  // ROOM_1 sends its room temperature as 117, not 118.
+  it('reads ROOM_1 temperature from 117 when 118 is absent', async () => {
+    const with117 = [...ROOM_1_CAPS, { capabilityId: 117, value: '16.1' }];
+    const [handler, ctx] = handlerFor({ productId: 27, modelId: 558 }, with117);
+    await handler.updateState();
+
+    assert.equal(ctx.values.measure_temperature, 16.1);
+  });
+
+  it('prefers 118 over 117 on ROOM_1 when both are reported', async () => {
+    const both = [...ROOM_1_CAPS,
+      { capabilityId: 117, value: '16.1' }, { capabilityId: 118, value: '20.84' }];
+    const [handler, ctx] = handlerFor({ productId: 27, modelId: 558 }, both);
+    await handler.updateState();
+
+    assert.equal(ctx.values.measure_temperature, 20.84);
+  });
+
   it('leaves a real air conditioner on the default IDs', async () => {
     const [handler, ctx] = handlerFor({ productId: 99, modelId: 558 });
     await handler.updateState();
