@@ -1,4 +1,8 @@
 {
+  "1.6.0": {
+    "en": "New: Atlantic Loria 6-8 Duo R32 heat pump support; energy consumption (kWh, and estimated power) on Serenis Premium and other Atlantic / Sauter heaters, and hot-water and heating consumption on the Alfea Extensa Duo. Fixes: Extensa S Duo ROOM_1 temperature and tank Off state.",
+    "fr": "Nouveau : prise en charge de la pompe à chaleur Atlantic Loria 6-8 Duo R32 ; consommation d'énergie (kWh, et puissance estimée) sur le Serenis Premium et les autres radiateurs Atlantic / Sauter, et consommation eau chaude et chauffage sur l'Alféa Extensa Duo. Corrections : température ROOM_1 et état Arrêt du ballon de l'Extensa S Duo."
+  },
   "1.5.10": {
     "en": "Fixes driver icons being black regardless of theme; they now follow the theme colour and stay visible in dark mode.",
     "fr": "Corrige les icônes des drivers qui restaient noires quel que soit le thème ; elles suivent désormais la couleur du thème et restent visibles en mode sombre."

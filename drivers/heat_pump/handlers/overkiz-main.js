@@ -8,6 +8,8 @@ const {
   STATES,
   getStateValue,
 } = require('../../../lib/constants/overkiz-mappings');
+const OverkizEnergy = require('../../../lib/helpers/overkiz-energy');
+const { isHeatingEnergySensor } = require('../../../lib/helpers/overkiz-device');
 const { pickCommand } = require('../../../lib/helpers/overkiz-commands');
 
 /**
@@ -24,7 +26,12 @@ const { pickCommand } = require('../../../lib/helpers/overkiz-commands');
  */
 class HeatPumpMainOverkizHandler {
 
-  constructor(ctx) { this.ctx = ctx; }
+  constructor(ctx) {
+    this.ctx = ctx;
+    // Electricity used for heating, from a sibling endpoint of the stack. The
+    // hot-water share is on the tank's own device.
+    this._energy = new OverkizEnergy(ctx, isHeatingEnergySensor);
+  }
 
   /**
    * Command name this unit advertises. Returns null for optional commands the
@@ -111,6 +118,8 @@ class HeatPumpMainOverkizHandler {
         this.ctx.setCapability('measure_temperature', parseFloat(outsideTemp));
       }
     }
+
+    await this._energy.updateCounter();
 
     // Auto switch wins: while it is on, the heat pump picks heating or cooling
     // itself and the operating mode only says what it settled on.

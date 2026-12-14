@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.0] - 2026-12-14
+
+### Fixed
+- **Alfea Extensa S Duo: ROOM_1 now shows its room temperature.** A 2026 unit reports its only room probe as capability 117 on ROOM_1 (ROOM_0 has none); the app only looked for 118, so the tile stayed empty. 118 is still preferred when both are reported.
+- **Alfea Extensa tank switched off in the Cozytouch app now shows Off.** The tank keeps reporting a heating mode this app has no name for (`87=2`), which skipped the whole mode update, so the tile never changed. Off is now decided by the on/off capability alone.
+
+### Added
+- **Atlantic Loria 6-8 Duo R32 (modelId 420) is now recognised** instead of showing as type UNKNOWN. It pairs as a Heat Pump / AC device with its room temperature, setpoint and on/off, read from its own capability block ([#51](https://github.com/NicolasYDDER/homey-cozytouch/issues/51)).
+- **Alfea Extensa Duo: electricity consumption.** The tank now shows the cumulated hot-water consumption (kWh) and the heat pump the cumulated heating consumption, read from the unit's own counters. The total is not shown on either, so Homey's Energy view does not count it twice; its daily, monthly and yearly figures are built by Homey from these counters.
+- **Energy consumption for Atlantic / Sauter heaters such as the Serenis Premium.** Radiators that use the standard heating commands now show the cumulated consumption (kWh) when their Cozytouch stack has an energy counter, and an estimated power (W) when they report their rated power and working rate. The tiles appear on their own the first time the radiator reports the data; a unit without a counter gets none. Boost and drying modes are not covered yet.
+
+### Changed
+- The energy reading shared with the Ipala radiator now lives in one helper; the Ipala behaves as before.
+
 ## [1.5.10] - 2026-12-01
 
 ### Fixed
