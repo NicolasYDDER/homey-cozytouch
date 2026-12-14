@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.5.11] - 2026-12-14
+## [1.6.0] - 2026-12-14
 
 ### Fixed
 - **Alfea Extensa S Duo: ROOM_1 now shows its room temperature.** A 2026 unit reports its only room probe as capability 117 on ROOM_1 (ROOM_0 has none); the app only looked for 118, so the tile stayed empty. 118 is still preferred when both are reported.
