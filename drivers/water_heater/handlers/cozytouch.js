@@ -86,7 +86,25 @@ class WaterHeaterCozytouchHandler {
     if (!this.caps.BOOST) {
       throw new Error('This Cozytouch water heater has no boost capability');
     }
+    // A tank that asks for a duration ignores a boost started without one.
+    // Only a real failure stops the boost: a tank that refuses the duration
+    // still gets the switch, as before.
+    if (value && this.caps.BOOST_DURATION) {
+      const days = this._boostDays();
+      try {
+        await this.ctx.setCapValue(this.caps.BOOST_DURATION, String(days));
+      } catch (err) {
+        if (!isCapabilityUnsupportedError(err)) throw err;
+        this.ctx.log(`No boost duration capability (${this.caps.BOOST_DURATION}) on this tank; starting the boost alone`);
+      }
+    }
     await this.ctx.setCapValue(this.caps.BOOST, value ? '1' : '0');
+  }
+
+  // Boost length in days, from the device settings; 7 when unset or invalid.
+  _boostDays() {
+    const raw = this.ctx.getSetting ? Number(this.ctx.getSetting('boost_duration_days')) : NaN;
+    return Number.isInteger(raw) && raw >= 1 && raw <= 7 ? raw : 7;
   }
 
   async setAwayMode(value) {

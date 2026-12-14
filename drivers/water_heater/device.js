@@ -48,6 +48,12 @@ class WaterHeaterDevice extends CozyTouchDevice {
     if (this.hasCapability('onoff')) {
       await this.removeCapability('onoff');
     }
+    // HomeKit bridges (HomeKitty) only expose a "heater" with an on/off switch,
+    // which a tank deliberately has not; a "thermostat" needs just the two
+    // temperatures. Devices paired earlier keep the class they were paired with.
+    if (this.getClass() !== 'thermostat') {
+      await this.setClass('thermostat');
+    }
     // Away is per product on Magellan, and the Alféa Extensa tank has no away
     // switch at all: a tank paired before 1.4.11 carries a toggle that can only
     // return an error. The same goes for the tank of a Pass APC heat pump on

@@ -1,6 +1,6 @@
 {
   "id": "com.nicolasydder.cozytouch",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "platforms": [
@@ -185,7 +185,7 @@
         "en": "Water Heater",
         "fr": "Chauffe-eau"
       },
-      "class": "heater",
+      "class": "thermostat",
       "capabilities": [
         "target_temperature",
         "measure_temperature",
@@ -200,6 +200,28 @@
           "step": 1
         }
       },
+      "settings": [
+        {
+          "id": "boost_duration_days",
+          "type": "number",
+          "label": {
+            "en": "Boost duration (days)",
+            "fr": "Durée du boost (jours)"
+          },
+          "hint": {
+            "en": "How long a boost started from Homey lasts, as in the Cozytouch app. Only used by tanks that ask for a duration (Calypso connecté).",
+            "fr": "Durée d'un boost lancé depuis Homey, comme dans l'application Cozytouch. Utilisé uniquement par les ballons qui demandent une durée (Calypso connecté)."
+          },
+          "value": 7,
+          "min": 1,
+          "max": 7,
+          "step": 1,
+          "units": {
+            "en": "days",
+            "fr": "jours"
+          }
+        }
+      ],
       "pair": [
         {
           "id": "login_credentials",

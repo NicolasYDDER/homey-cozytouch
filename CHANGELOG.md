@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.1] - 2026-12-14
+
+### Fixed
+- **Boost now starts on the Calypso connecté** ([#40](https://github.com/NicolasYDDER/homey-cozytouch/issues/40)). The tank accepted the boost switch and never boosted, because the Cozytouch app always sends a number of days with it. The app now writes the duration (capability 232) before switching the boost on. New device setting **Boost duration (days)**, 1 to 7, default 7. Other tanks are unchanged.
+
+### Changed
+- **The water heater is now a thermostat in Homey** ([#41](https://github.com/NicolasYDDER/homey-cozytouch/issues/41)), so HomeKit bridges such as HomeKitty can expose the tank in Apple Home: they only need the temperature and setpoint for that class, not an on/off switch. The tank stays always-on, driven by its mode picker. Already paired tanks switch class on next start, no re-pairing needed.
+
 ## [1.6.0] - 2026-12-14
 
 ### Fixed
