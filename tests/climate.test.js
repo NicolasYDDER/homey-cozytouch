@@ -175,6 +175,30 @@ describe('Magellan climate capability IDs per product', () => {
     assert.equal(ctx.values.measure_temperature, 20.84);
   });
 
+  // Atlantic Loria 6-8 Duo R32 (issue #51, app 1.5.10): modelId 420 was UNKNOWN.
+  it('classifies the Loria 6-8 Duo R32 (420) as a heat pump', () => {
+    assert.equal(api.getDeviceType(420), 'HEAT_PUMP');
+  });
+
+  it('reads the Loria 6-8 Duo R32 on its own block', async () => {
+    const loria = [
+      { capabilityId: 7, value: '4' },
+      { capabilityId: 40, value: '22' },
+      { capabilityId: 117, value: '22.05' },
+      { capabilityId: 160, value: '10.0000000000000000000' },
+      { capabilityId: 161, value: '28.00000000000000000000' },
+      { capabilityId: 177, value: '24.0000000000000000000' },
+    ];
+    const [handler, ctx] = handlerFor({ productId: 4, modelId: 420 }, loria);
+    await handler.updateState();
+
+    assert.equal(ctx.values.measure_temperature, 22.05);
+    assert.equal(ctx.values.target_temperature, 22);
+    assert.equal(ctx.values.cozytouch_hvac_mode, 'heat');
+    assert.equal(ctx.values.onoff, true);
+    assert.deepEqual(ctx.options.target_temperature, { min: 10, max: 28 });
+  });
+
   it('leaves a real air conditioner on the default IDs', async () => {
     const [handler, ctx] = handlerFor({ productId: 99, modelId: 558 });
     await handler.updateState();
