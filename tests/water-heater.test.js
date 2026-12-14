@@ -51,6 +51,20 @@ describe('Magellan model classification', () => {
 // A water heater device calls these on whatever handler its protocol resolves
 // to; a missing one is a TypeError the moment the user touches the tile. The
 // Magellan handler had no setBoost at all until the Calypso made it reachable.
+describe('water heater driver manifest', () => {
+  const driver = manifest.drivers.find((d) => d.id === 'water_heater');
+
+  it('is a thermostat so HomeKit bridges can expose it without an on/off switch', () => {
+    assert.equal(driver.class, 'thermostat');
+    assert.ok(!driver.capabilities.includes('onoff'));
+  });
+
+  it('declares the boost duration setting', () => {
+    const setting = driver.settings.find((x) => x.id === 'boost_duration_days');
+    assert.deepEqual([setting.value, setting.min, setting.max], [7, 1, 7]);
+  });
+});
+
 describe('water heater handler surface', () => {
   const REQUIRED = ['setTargetTemperature', 'setMode', 'setBoost', 'setAwayMode', 'updateState'];
 
@@ -364,6 +378,7 @@ describe('Calypso connecté capability profile (productId 62)', () => {
       setCapability: (name, value) => { ctx.values[name] = value; },
       setCapabilityOptions: (name, opts) => { ctx.options[name] = opts; },
       hasCapability: () => true,
+      getSetting: (key) => (extra.settings || {})[key],
       log: () => {},
     };
     return ctx;
@@ -385,7 +400,9 @@ describe('Calypso connecté capability profile (productId 62)', () => {
   it('maps only capabilities the device reports', () => {
     const reported = new Set(CALYPSO_CAPS.map((c) => c.capabilityId));
     for (const [name, id] of Object.entries(waterHeaterCapIds(62))) {
-      if (id === null || name === 'ECO') continue;
+      // Written only, and named by the issue reporter from the reference table:
+      // the logged dump does not list it, so the write tolerates a refusal.
+      if (id === null || name === 'ECO' || name === 'BOOST_DURATION') continue;
       assert.ok(reported.has(id), `${name} reads capability ${id}, which this tank does not report`);
     }
   });
@@ -421,7 +438,39 @@ describe('Calypso connecté capability profile (productId 62)', () => {
     await handler.setBoost(true);
     await handler.setAwayMode(true);
     await handler.setTargetTemperature(55);
-    assert.deepEqual(ctx.writes, [[87, '3'], [165, '1'], [227, '1'], [231, 55]]);
+    assert.deepEqual(ctx.writes, [[87, '3'], [232, '7'], [165, '1'], [227, '1'], [231, 55]]);
+  });
+
+  it('writes the boost duration from the setting before starting the boost', async () => {
+    const ctx = fakeCtx({ settings: { boost_duration_days: 3 } });
+    await new CozytouchHandler(ctx).setBoost(true);
+    assert.deepEqual(ctx.writes, [[232, '3'], [165, '1']]);
+  });
+
+  it('falls back to 7 days when the setting is missing or out of range', async () => {
+    for (const bad of [undefined, 0, 12, 'x']) {
+      const ctx = fakeCtx({ settings: { boost_duration_days: bad } });
+      await new CozytouchHandler(ctx).setBoost(true);
+      assert.deepEqual(ctx.writes, [[232, '7'], [165, '1']]);
+    }
+  });
+
+  it('does not write a duration when stopping the boost', async () => {
+    const ctx = fakeCtx();
+    await new CozytouchHandler(ctx).setBoost(false);
+    assert.deepEqual(ctx.writes, [[165, '0']]);
+  });
+
+  it('starts the boost alone when the tank refuses the duration capability', async () => {
+    const err = Object.assign(new Error('No implementation for capability 232'), { capabilityUnsupported: true });
+    const ctx = fakeCtx({ failWrites: { 232: err } });
+    await new CozytouchHandler(ctx).setBoost(true);
+    assert.deepEqual(ctx.writes, [[232, '7'], [165, '1']]);
+  });
+
+  it('other products have no boost duration capability', () => {
+    assert.equal(waterHeaterCapIds(7).BOOST_DURATION, undefined);
+    assert.equal(waterHeaterCapIds(47).BOOST_DURATION, undefined);
   });
 
   it('sends the mode alone: cap 86 is never written', async () => {
