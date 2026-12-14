@@ -9,6 +9,8 @@ const {
   activeSetpoint,
   describeTankSchedule,
 } = require('../../../lib/helpers/pass-apc-dhw');
+const OverkizEnergy = require('../../../lib/helpers/overkiz-energy');
+const { isDhwEnergySensor } = require('../../../lib/helpers/overkiz-device');
 const { PendingWrites } = require('../../../lib/helpers/pending-writes');
 
 /**
@@ -40,6 +42,8 @@ class WaterHeaterOverkizPassApcHandler {
     this._loggedSchedules = new Set();
     this._commandsLogged = false;
     this._writes = new PendingWrites({ log: (line) => ctx.log(line) });
+    // The heat pump's hot-water counter, a sibling endpoint of the stack.
+    this._energy = new OverkizEnergy(ctx, isDhwEnergySensor);
   }
 
   /**
@@ -149,6 +153,8 @@ class WaterHeaterOverkizPassApcHandler {
 
     const targetTemp = firstStateValue(states, DHW_STATES.TARGET_TEMP);
     if (targetTemp !== null) this.ctx.setCapability('target_temperature', parseFloat(targetTemp));
+
+    await this._energy.updateCounter();
 
     this._show('cozytouch_boost', isOn(firstStateValue(states, DHW_STATES.BOOST)));
 

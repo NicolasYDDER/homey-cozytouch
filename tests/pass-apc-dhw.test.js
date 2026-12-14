@@ -520,3 +520,44 @@ describe('Overkiz report — accepted commands', () => {
     assert.equal(report.includes(`cmd${MAX_COMMANDS},`), false, 'printed past the cap');
   });
 });
+
+describe('Pass APC stack — electricity counters', () => {
+  const STACK = 'io://1234-1234-9591/33333333';
+  const DEVICES = [
+    { deviceURL: `${STACK}#1`, controllableName: 'io:AtlanticPassAPCHeatPumpMainComponent' },
+    { deviceURL: `${STACK}#2`, controllableName: 'io:AtlanticPassAPCDHWComponent' },
+    { deviceURL: `${STACK}#7`, controllableName: 'io:TotalElectricalEnergyConsumptionSensor' },
+    { deviceURL: `${STACK}#8`, controllableName: 'io:DHWRelatedElectricalEnergyConsumptionSensor' },
+    { deviceURL: `${STACK}#9`, controllableName: 'io:HeatingRelatedElectricalEnergyConsumptionSensor' },
+  ];
+  const WH = { [`${STACK}#7`]: 100000, [`${STACK}#8`]: 75000, [`${STACK}#9`]: 26000 };
+
+  async function meterFor(HandlerClass, ownUrl) {
+    const caps = new Map();
+    const ctx = {
+      deviceURL: ownUrl,
+      log: () => {},
+      store: { overkizCommands: [] },
+      setCapability: (n, v) => caps.set(n, v),
+      setCapabilityOptions: () => {},
+      ensureCapability: async () => true,
+      hasCapability: () => false,
+      getDeviceState: async () => states(),
+      api: {
+        getDevices: async () => DEVICES,
+        getDeviceState: async (url) => [{ name: 'core:ElectricEnergyConsumptionState', value: WH[url] }],
+      },
+    };
+    await new HandlerClass(ctx).updateState();
+    return caps.get('meter_power');
+  }
+
+  it('shows the hot-water counter on the tank', async () => {
+    assert.equal(await meterFor(PassApcHandler, `${STACK}#2`), 75);
+  });
+
+  it('shows the heating counter on the heat pump main unit', async () => {
+    const MainHandler = require('../drivers/heat_pump/handlers/overkiz-main');
+    assert.equal(await meterFor(MainHandler, `${STACK}#1`), 26);
+  });
+});

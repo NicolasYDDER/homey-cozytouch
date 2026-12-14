@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - **Alfea Extensa tank switched off in the Cozytouch app now shows Off.** The tank keeps reporting a heating mode this app has no name for (`87=2`), which skipped the whole mode update, so the tile never changed. Off is now decided by the on/off capability alone.
 
 ### Added
+- **Alfea Extensa Duo: electricity consumption.** The tank now shows the cumulated hot-water consumption (kWh) and the heat pump the cumulated heating consumption, read from the unit's own counters. The total is not shown on either, so Homey's Energy view does not count it twice; its daily, monthly and yearly figures are built by Homey from these counters.
 - **Energy consumption for Atlantic / Sauter heaters such as the Serenis Premium.** Radiators that use the standard heating commands now show the cumulated consumption (kWh) when their Cozytouch stack has an energy counter, and an estimated power (W) when they report their rated power and working rate. The tiles appear on their own the first time the radiator reports the data; a unit without a counter gets none. Boost and drying modes are not covered yet.
 
 ### Changed

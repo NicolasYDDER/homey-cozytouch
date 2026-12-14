@@ -1,7 +1,7 @@
 {
   "1.5.11": {
-    "en": "Adds energy consumption (kWh, and estimated power) to Atlantic / Sauter heaters such as the Serenis Premium, when the radiator reports it. Alfea Extensa S Duo: ROOM_1 now shows its room temperature, and a tank switched off in the Cozytouch app now shows Off.",
-    "fr": "Ajoute la consommation d'énergie (kWh, et puissance estimée) aux radiateurs Atlantic / Sauter comme le Serenis Premium, lorsque le radiateur la communique. Alféa Extensa S Duo : la zone ROOM_1 affiche sa température ambiante, et le ballon éteint depuis l'application Cozytouch s'affiche bien Arrêt."
+    "en": "Adds energy consumption (kWh, and estimated power) to Atlantic / Sauter heaters such as the Serenis Premium, when the radiator reports it. Alfea Extensa Duo: hot-water and heating electricity consumption (kWh). Alfea Extensa S Duo: ROOM_1 now shows its room temperature, and a tank switched off in the Cozytouch app now shows Off.",
+    "fr": "Ajoute la consommation d'énergie (kWh, et puissance estimée) aux radiateurs Atlantic / Sauter comme le Serenis Premium, lorsque le radiateur la communique. Alféa Extensa Duo : consommation électrique eau chaude et chauffage (kWh). Alféa Extensa S Duo : la zone ROOM_1 affiche sa température ambiante, et le ballon éteint depuis l'application Cozytouch s'affiche bien Arrêt."
   },
   "1.5.10": {
     "en": "Fixes driver icons being black regardless of theme; they now follow the theme colour and stay visible in dark mode.",
