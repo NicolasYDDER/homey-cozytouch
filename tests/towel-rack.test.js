@@ -36,3 +36,47 @@ describe('towel rack endpoint detection', () => {
     }), false);
   });
 });
+
+describe('Serenis-style heater energy', () => {
+  const HeaterOverkizHandler = require('../drivers/heater/handlers/overkiz');
+  const STACK = 'io://1234-1234-9591/22222222';
+  const DEVICES = [
+    { deviceURL: `${STACK}#1`, controllableName: 'io:AtlanticElectricalHeaterIOComponent' },
+    {
+      deviceURL: `${STACK}#5`,
+      controllableName: 'io:CumulatedElectricalEnergyConsumptionIOSystemDeviceSensor',
+      widget: 'CumulativeElectricPowerConsumptionSensor',
+    },
+  ];
+
+  function setup({ devices = DEVICES } = {}) {
+    const capabilities = new Map();
+    const added = [];
+    const ctx = {
+      deviceURL: `${STACK}#1`,
+      log: () => {},
+      setCapability: (name, value) => capabilities.set(name, value),
+      setCapabilityOptions: () => {},
+      ensureCapability: async (name) => { added.push(name); return true; },
+      getDeviceState: async () => [{ name: 'core:OnOffState', value: 'on' }],
+      api: {
+        getDevices: async () => devices,
+        getDeviceState: async () => [{ name: 'core:ElectricEnergyConsumptionState', value: 12500 }],
+      },
+    };
+    return { handler: new HeaterOverkizHandler(ctx), capabilities, added };
+  }
+
+  it('reports the counter in kWh', async () => {
+    const { handler, capabilities } = setup();
+    await handler.updateState();
+    assert.equal(capabilities.get('meter_power'), 12.5);
+  });
+
+  it('adds no energy tile when the stack has no counter', async () => {
+    const { handler, capabilities, added } = setup({ devices: DEVICES.slice(0, 1) });
+    await handler.updateState();
+    assert.equal(capabilities.has('meter_power'), false);
+    assert.deepEqual(added, []);
+  });
+});

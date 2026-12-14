@@ -1,4 +1,8 @@
 {
+  "1.5.11": {
+    "en": "Adds energy consumption (kWh, and estimated power) to Atlantic / Sauter heaters such as the Serenis Premium, when the radiator reports it.",
+    "fr": "Ajoute la consommation d'énergie (kWh, et puissance estimée) aux radiateurs Atlantic / Sauter comme le Serenis Premium, lorsque le radiateur la communique."
+  },
   "1.5.10": {
     "en": "Fixes driver icons being black regardless of theme; they now follow the theme colour and stay visible in dark mode.",
     "fr": "Corrige les icônes des drivers qui restaient noires quel que soit le thème ; elles suivent désormais la couleur du thème et restent visibles en mode sombre."

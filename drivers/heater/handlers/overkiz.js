@@ -5,10 +5,14 @@ const {
   OVERKIZ_LEVEL_TO_MODE, MODE_TO_OVERKIZ_LEVEL,
   getStateValue,
 } = require('../../../lib/constants/overkiz-mappings');
+const OverkizEnergy = require('../../../lib/helpers/overkiz-energy');
 
 class HeaterOverkizHandler {
 
-  constructor(ctx) { this.ctx = ctx; }
+  constructor(ctx) {
+    this.ctx = ctx;
+    this._energy = new OverkizEnergy(ctx);
+  }
 
   async setTargetTemperature(value) {
     await this.ctx.executeCommand(COMMANDS.SET_HEATING_TARGET_TEMP, [value]);
@@ -55,6 +59,10 @@ class HeaterOverkizHandler {
       const isOn = onOff === 'on' || onOff === true || onOff === 1;
       this.ctx.setCapability('cozytouch_heating_mode', isOn ? modeStr : 'off');
     }
+
+    // Consumption: the counter lives on a sibling endpoint, when the unit has one
+    const heatingOff = onOff === null ? null : !(onOff === 'on' || onOff === true || onOff === 1);
+    await this._energy.update(states, heatingOff);
 
     const minTemp = getStateValue(states, STATES.MIN_HEATING_TEMP);
     const maxTemp = getStateValue(states, STATES.MAX_HEATING_TEMP);

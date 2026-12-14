@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.11] - 2026-12-14
+
+### Added
+- **Energy consumption for Atlantic / Sauter heaters such as the Serenis Premium.** Radiators that use the standard heating commands now show the cumulated consumption (kWh) when their Cozytouch stack has an energy counter, and an estimated power (W) when they report their rated power and working rate. The tiles appear on their own the first time the radiator reports the data; a unit without a counter gets none. Boost and drying modes are not covered yet.
+
+### Changed
+- The energy reading shared with the Ipala radiator now lives in one helper; the Ipala behaves as before.
+
 ## [1.5.10] - 2026-12-01
 
 ### Fixed

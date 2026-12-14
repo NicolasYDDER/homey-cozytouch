@@ -11,9 +11,8 @@ const {
 } = require('../../../lib/constants/overkiz-mappings');
 const {
   getAdjustableSetpointTemperatureSensorUrl,
-  isElectricEnergySensor,
-  findStackSibling,
 } = require('../../../lib/helpers/overkiz-device');
+const OverkizEnergy = require('../../../lib/helpers/overkiz-energy');
 const { pickCommand } = require('../../../lib/helpers/overkiz-commands');
 const {
   ScheduleError,
@@ -25,11 +24,6 @@ const { PendingWrites } = require('../../../lib/helpers/pending-writes');
 
 /** A heating mode this radiator has no command for. */
 class UnsupportedModeError extends Error {}
-
-function toNumber(value) {
-  const n = parseFloat(value);
-  return Number.isFinite(n) ? n : null;
-}
 
 /**
  * Overkiz handler for Atlantic electrical heaters with adjustable temperature
@@ -64,8 +58,7 @@ class AdjustableSetpointOverkizHandler {
     this.ctx = ctx;
     this._logged = new Set();
     this._writes = new PendingWrites({ log: (line) => ctx.log(line) });
-    // undefined: not looked up yet · null: this stack has no energy counter
-    this._energySensorUrl = undefined;
+    this._energy = new OverkizEnergy(ctx);
   }
 
   /** One log line per key and app run, for facts a diagnostic report needs once. */
@@ -169,64 +162,6 @@ class AdjustableSetpointOverkizHandler {
     return Number.isFinite(n) ? n : 0;
   }
 
-  /**
-   * The energy counter is an endpoint of its own on the radiator's stack. Looked
-   * up by name in the account's device list; a failed lookup is not remembered,
-   * so the next poll tries again, while "there is none" is.
-   */
-  async _findEnergySensorUrl() {
-    if (this._energySensorUrl !== undefined) return this._energySensorUrl;
-
-    try {
-      const devices = await this.ctx.api.getDevices();
-      const sensor = findStackSibling(devices, this.ctx.deviceURL, isElectricEnergySensor);
-      this._energySensorUrl = sensor ? sensor.deviceURL : null;
-    } catch (err) {
-      this.ctx.log(`Energy counter lookup failed: ${err.message}`);
-      return null;
-    }
-    return this._energySensorUrl;
-  }
-
-  /** Cumulated consumption in Wh, or null when this radiator has no counter. */
-  async _readEnergyWh() {
-    const sensorUrl = await this._findEnergySensorUrl();
-    if (!sensorUrl) return null;
-
-    try {
-      const sensorStates = await this.ctx.api.getDeviceState(sensorUrl);
-      return toNumber(getStateValue(sensorStates, STATES.ELECTRIC_ENERGY));
-    } catch (err) {
-      this.ctx.log(`Energy counter unavailable: ${err.message}`);
-      return null;
-    }
-  }
-
-  /**
-   * @param {boolean|null} heatingOff - whether the radiator is switched off; its
-   *   working rate is not trusted then (a dump of a radiator in standby still
-   *   read 100 %).
-   */
-  async _updateEnergy(states, heatingOff) {
-    const rated = toNumber(getStateValue(states, ADJUSTABLE_SETPOINT_STATES.RATED_POWER));
-    const rate = toNumber(getStateValue(states, ADJUSTABLE_SETPOINT_STATES.WORKING_RATE));
-    if (rated !== null && rate !== null && await this.ctx.ensureCapability('measure_power')) {
-      // The radiator measures no power; this is its rating over its duty cycle,
-      // so Homey is told it is an approximation (the flag name is the one in
-      // Homey's own measure_power definition).
-      this.ctx.setCapabilityOptions('measure_power', { isApproximated: true });
-      const share = Math.min(Math.max(rate, 0), 100) / 100;
-      this.ctx.setCapability('measure_power', heatingOff ? 0 : Math.round(rated * share));
-    }
-
-    const wh = await this._readEnergyWh();
-    if (wh !== null && await this.ctx.ensureCapability('meter_power')) {
-      this.ctx.setCapability('meter_power', wh / 1000);
-    }
-
-    this._logOnce('energy', `Energy readings: rated ${rated}W, working rate ${rate}%, counter ${wh}Wh`);
-  }
-
   async _updateLevel(level) {
     if (level === null) return;
     if (!PASS_COZYTOUCH_LEVELS.includes(level)) {
@@ -282,7 +217,7 @@ class AdjustableSetpointOverkizHandler {
       this.ctx.setCapability('measure_temperature', shown);
     }
 
-    await this._updateEnergy(states, heatingOff);
+    await this._energy.update(states, heatingOff);
 
     const minTemp = getStateValue(states, 'core:MinimumHeatingTargetTemperatureState');
     const maxTemp = getStateValue(states, STATES.MAX_HEATING_TEMP)
